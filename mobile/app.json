@@ -65,7 +65,7 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/d4c09e6f-f682-43c9-a1b4-86cb8a7c5f58",
+      "url": "https://u.expo.dev/0f098880-3567-409f-8767-e3f062419a94",
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     },
@@ -103,8 +103,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "d4c09e6f-f682-43c9-a1b4-86cb8a7c5f58"
+        "projectId": "0f098880-3567-409f-8767-e3f062419a94"
       }
-    }
+    },
+    "owner": "ajithkrizz"
   }
 }
