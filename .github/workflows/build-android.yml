@@ -1,0 +1,80 @@
+name: Build Android (APK / AAB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'EAS build profile (preview = APK for phone install, production = AAB for Play Store)'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview
+          - production
+
+jobs:
+  build-android:
+    name: Build Android (${{ inputs.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Verify EXPO_TOKEN secret is configured
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Missing EXPO_TOKEN secret. Add it in GitHub Repo -> Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Expo & EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm ci
+
+      - name: TypeScript check
+        working-directory: mobile
+        run: npm run type-check
+
+      - name: Determine output filename
+        id: output
+        run: |
+          if [ "${{ inputs.profile }}" = "production" ]; then
+            echo "file=genzdate-production.aab" >> "$GITHUB_OUTPUT"
+          else
+            echo "file=genzdate-preview.apk" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android (${{ inputs.profile }}) with EAS Local
+        working-directory: mobile
+        run: |
+          eas build --platform android --profile ${{ inputs.profile }} --local --non-interactive --output=${{ steps.output.outputs.file }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.output.outputs.file }}
+          path: mobile/${{ steps.output.outputs.file }}
+          retention-days: 14
