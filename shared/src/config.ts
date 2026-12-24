@@ -17,10 +17,10 @@ export const APP_CONFIG = {
   supportEmail: 'infogodivatech@gmail.com',
   grievanceEmail: 'infogodivatech@gmail.com',
   urls: {
-    base: 'https://dating-app-idvk.onrender.com',
-    privacy: 'https://dating-app-idvk.onrender.com/privacy',
-    terms: 'https://dating-app-idvk.onrender.com/terms',
-    deleteAccount: 'https://dating-app-idvk.onrender.com/delete-account',
+    base: 'https://genz-date-api.onrender.com',
+    privacy: 'https://genz-date-api.onrender.com/privacy',
+    terms: 'https://genz-date-api.onrender.com/terms',
+    deleteAccount: 'https://genz-date-api.onrender.com/delete-account',
   },
   tiers: {
     plus: 'Genzdate Plus',

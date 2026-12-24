@@ -5,7 +5,7 @@ import { useNetworkStore } from '../stores/network-store';
 
 declare const process: { env: Record<string, string | undefined> };
 
-const CLOUD_API_BASE_URL = 'https://dating-app-idvk.onrender.com/api/v1';
+const CLOUD_API_BASE_URL = 'https://genz-date-api.onrender.com/api/v1';
 
 const getApiBaseUrl = (): string => {
   if (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_API_BASE_URL) {
