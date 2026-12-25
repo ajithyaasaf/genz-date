@@ -37,10 +37,14 @@ export class R2StorageService implements StorageService {
     const endpoint =
       this.configService.get<string>('R2_ENDPOINT') ||
       `https://${accountId}.r2.cloudflarestorage.com`;
+    const region = this.configService.get<string>('R2_REGION') || 'auto';
+    const forcePathStyle =
+      this.configService.get<string>('R2_FORCE_PATH_STYLE') === 'true';
 
     this.s3Client = new S3Client({
-      region: 'auto',
+      region,
       endpoint,
+      forcePathStyle,
       credentials: {
         accessKeyId,
         secretAccessKey,
