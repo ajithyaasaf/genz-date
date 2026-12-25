@@ -9,14 +9,14 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.godivatech.dating-app",
+      "bundleIdentifier": "com.ajtech.dating-app",
       "infoPlist": {
         "NSCameraUsageDescription": "Genzdate requires camera access for in-app video calling with your matches.",
         "NSMicrophoneUsageDescription": "Genzdate requires microphone access for audio and video calling with your matches."
       }
     },
     "android": {
-      "package": "com.godivatech.datingapp",
+      "package": "com.ajtech.datingapp",
       "versionCode": 2,
       "googleServicesFile": "./google-services.json",
       "blockedPermissions": [
