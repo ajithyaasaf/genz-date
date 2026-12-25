@@ -73,10 +73,6 @@ jobs:
         working-directory: mobile
         run: npm run type-check
 
-      - name: Remove workspace node_modules before EAS Local copy
-        working-directory: mobile
-        run: rm -rf node_modules
-
       - name: Determine output filename
         id: output
         run: |
