@@ -28,6 +28,11 @@ jobs:
             exit 1
           fi
 
+      - name: Free unused runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -39,7 +44,7 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -50,7 +55,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/package-lock.json', 'mobile/app.json') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('mobile/package-lock.json', 'mobile/app.json', 'mobile/plugins/*.js') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
 
@@ -68,6 +73,10 @@ jobs:
         working-directory: mobile
         run: npm run type-check
 
+      - name: Remove workspace node_modules before EAS Local copy
+        working-directory: mobile
+        run: rm -rf node_modules
+
       - name: Determine output filename
         id: output
         run: |
@@ -81,7 +90,7 @@ jobs:
         working-directory: mobile
         run: |
           if [ "${{ inputs.profile }}" = "preview" ]; then
-            export ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a
+            export EXPO_ANDROID_PREVIEW_ARM64_ONLY=1
           fi
           eas build --platform android --profile ${{ inputs.profile }} --local --non-interactive --output=${{ steps.output.outputs.file }}
 

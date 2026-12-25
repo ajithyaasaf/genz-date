@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "dating-app",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.godivatech.dating-app",
@@ -31,11 +26,6 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
-      "splash": {
-        "image": "./assets/splash-icon.png",
-        "resizeMode": "contain",
-        "backgroundColor": "#FFFFFF"
-      },
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -71,6 +61,7 @@
     },
     "plugins": [
       "./plugins/withAgoraExcludeScreenShare",
+      "./plugins/withAndroidBuildOptimization",
       "expo-router",
       "expo-secure-store",
       "expo-font",

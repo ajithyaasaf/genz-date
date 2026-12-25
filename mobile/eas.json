@@ -14,7 +14,8 @@
       "channel": "preview",
       "env": {
         "EXPO_PUBLIC_API_BASE_URL": "https://genz-date-api.onrender.com/api/v1",
-        "EXPO_PUBLIC_AGORA_APP_ID": "07f3de63ed2c431c9e7c40cd26b1c91b"
+        "EXPO_PUBLIC_AGORA_APP_ID": "07f3de63ed2c431c9e7c40cd26b1c91b",
+        "EXPO_ANDROID_PREVIEW_ARM64_ONLY": "1"
       },
       "android": {
         "buildType": "apk"
