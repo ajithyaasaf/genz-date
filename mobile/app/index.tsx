@@ -33,6 +33,9 @@ import { ActionType, DiscoveryCandidate, Gender, RelationshipIntent, InterestSta
 import { Colors } from '../src/theme/colors';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const GRID_HORIZONTAL_PADDING = 14;
+const GRID_GAP = 10;
+const GRID_CARD_WIDTH = Math.floor((SCREEN_WIDTH - GRID_HORIZONTAL_PADDING * 2 - GRID_GAP) / 2);
 
 const nowIso = new Date().toISOString();
 
@@ -633,18 +636,20 @@ export default function IndexScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Vertical Feed Cards List */}
+        {/* 2-Column Grid Profiles Feed */}
         {activeFeedProfiles.length > 0 ? (
-          activeFeedProfiles.map((candidate) => (
-            <VerticalFeedCard
-              key={candidate.profileId}
-              candidate={candidate}
-              onLike={() => handleFeedLike(candidate)}
-              onPass={() => handleFeedPass(candidate)}
-              onNote={() => handleFeedNote(candidate)}
-              onPressDetails={() => handleOpenDetails(candidate)}
-            />
-          ))
+          <View style={styles.gridContainer}>
+            {activeFeedProfiles.map((candidate) => (
+              <VerticalFeedCard
+                key={candidate.profileId}
+                candidate={candidate}
+                onLike={() => handleFeedLike(candidate)}
+                onPass={() => handleFeedPass(candidate)}
+                onNote={() => handleFeedNote(candidate)}
+                onPressDetails={() => handleOpenDetails(candidate)}
+              />
+            ))}
+          </View>
         ) : (
           /* Empty State when all nearby candidates are reviewed */
           <View style={styles.allCaughtUpCard}>
@@ -812,12 +817,11 @@ function VerticalFeedCard({
       return;
     }
     const locationX = e.nativeEvent.locationX;
-    const cardWidth = SCREEN_WIDTH - 32;
 
-    if (locationX < cardWidth * 0.35) {
+    if (locationX < GRID_CARD_WIDTH * 0.3) {
       // Tap left -> Previous photo
       if (photoIndex > 0) setPhotoIndex((p) => p - 1);
-    } else if (locationX > cardWidth * 0.65) {
+    } else if (locationX > GRID_CARD_WIDTH * 0.7) {
       // Tap right -> Next photo
       if (photoIndex < photos.length - 1) setPhotoIndex((p) => p + 1);
     } else {
@@ -825,6 +829,13 @@ function VerticalFeedCard({
       onPressDetails();
     }
   };
+
+  const firstInterest =
+    candidate.interests && candidate.interests.length > 0
+      ? typeof candidate.interests[0] === 'string'
+        ? candidate.interests[0]
+        : candidate.interests[0].name
+      : null;
 
   return (
     <View style={styles.verticalCard}>
@@ -858,21 +869,19 @@ function VerticalFeedCard({
         {/* Top Badges (Distance & Verified/Boosted) */}
         <View style={styles.cardTopBadgesRow}>
           <View style={styles.cardDistanceBadge}>
-            <Ionicons name="location-sharp" size={11} color="#FFFFFF" />
-            <Text style={styles.cardDistanceText}>
-              {candidate.distanceDisplay || (candidate.locationCity ? `${candidate.locationCity}` : 'Nearby')}
+            <Ionicons name="location-sharp" size={10} color="#FFFFFF" />
+            <Text style={styles.cardDistanceText} numberOfLines={1}>
+              {candidate.distanceDisplay || candidate.locationCity || 'Nearby'}
             </Text>
           </View>
 
           {candidate.isBoosted ? (
             <View style={styles.cardBoostedBadge}>
-              <Ionicons name="flash" size={11} color="#FFFFFF" />
-              <Text style={styles.cardBoostedText}>Boosted</Text>
+              <Ionicons name="flash" size={10} color="#FFFFFF" />
             </View>
           ) : (
             <View style={styles.cardVerifiedBadge}>
-              <Ionicons name="shield-checkmark" size={11} color="#FFFFFF" />
-              <Text style={styles.cardVerifiedText}>Verified</Text>
+              <Ionicons name="shield-checkmark" size={10} color="#FFFFFF" />
             </View>
           )}
         </View>
@@ -882,74 +891,51 @@ function VerticalFeedCard({
 
         {/* Name, Age, & City on Photo */}
         <View style={styles.cardPhotoOverlay}>
-          <View style={styles.cardNameAgeRow}>
-            <Text style={styles.cardName}>{candidate.displayName},</Text>
-            <Text style={styles.cardAge}>{candidate.age}</Text>
-          </View>
+          <Text style={styles.cardName} numberOfLines={1}>
+            {`${candidate.displayName}, ${candidate.age}`}
+          </Text>
           <View style={styles.cardLocationRow}>
-            <Ionicons name="navigate-outline" size={13} color="rgba(255, 255, 255, 0.9)" />
-            <Text style={styles.cardLocationText}>
-              {candidate.locationCity
-                ? `${candidate.locationCity}${candidate.locationRegion ? `, ${candidate.locationRegion}` : ''}`
-                : 'Tamil Nadu, India'}
+            <Ionicons name="navigate-outline" size={11} color="rgba(255, 255, 255, 0.9)" />
+            <Text style={styles.cardLocationText} numberOfLines={1}>
+              {candidate.locationCity || 'Tamil Nadu'}
             </Text>
           </View>
         </View>
       </TouchableOpacity>
 
-      {/* Card Body: Bio, Interests, and Direct Action Row */}
+      {/* Compact Card Footer: 1-line Highlight & Direct Action Row */}
       <View style={styles.cardBody}>
-        {/* Bio snippet */}
-        {candidate.bio ? (
-          <Text style={styles.cardBioText} numberOfLines={2}>
-            {candidate.bio}
-          </Text>
-        ) : null}
-
-        {/* Interest Tags */}
-        {candidate.interests && candidate.interests.length > 0 ? (
-          <View style={styles.cardInterestsRow}>
-            {candidate.interests.slice(0, 3).map((item: any, idx: number) => {
-              const name = typeof item === 'string' ? item : item.name;
-              return (
-                <View key={idx} style={styles.cardInterestChip}>
-                  <Text style={styles.cardInterestChipText}>{name}</Text>
-                </View>
-              );
-            })}
-          </View>
-        ) : null}
+        <Text style={styles.cardBioText} numberOfLines={1}>
+          {firstInterest || candidate.bio || 'Looking for genuine vibes'}
+        </Text>
 
         {/* Direct Action Buttons: Pass ✖️, Note 💌, Like ❤️ */}
         <View style={styles.cardActionRow}>
-          {/* Pass / Dislike Button */}
           <TouchableOpacity
             style={styles.actionPassBtn}
             onPress={onPass}
             activeOpacity={0.8}
             accessibilityLabel="Pass"
           >
-            <Ionicons name="close" size={26} color="#64748B" />
+            <Ionicons name="close" size={20} color="#64748B" />
           </TouchableOpacity>
 
-          {/* Send Direct Note Button */}
           <TouchableOpacity
             style={styles.actionNoteBtn}
             onPress={onNote}
             activeOpacity={0.8}
             accessibilityLabel="Send Note"
           >
-            <Ionicons name="mail" size={20} color={Colors.primary} />
+            <Ionicons name="mail" size={16} color={Colors.primary} />
           </TouchableOpacity>
 
-          {/* Like Button */}
           <TouchableOpacity
             style={styles.actionLikeBtn}
             onPress={onLike}
             activeOpacity={0.85}
             accessibilityLabel="Like"
           >
-            <Ionicons name="heart" size={28} color="#FFFFFF" />
+            <Ionicons name="heart" size={20} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
       </View>
@@ -1120,24 +1106,31 @@ const styles = StyleSheet.create({
     color: Colors.primary,
   },
 
-  /* Vertical Profile Card Styles */
+  /* 2-Column Grid Profile Card Styles */
+  gridContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingHorizontal: GRID_HORIZONTAL_PADDING,
+    gap: GRID_GAP,
+  },
   verticalCard: {
-    marginHorizontal: 16,
-    marginBottom: 20,
+    width: GRID_CARD_WIDTH,
+    marginBottom: 4,
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E2E8F0',
     overflow: 'hidden',
     shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    elevation: 3,
   },
   cardPhotoWrapper: {
     width: '100%',
-    height: 420,
+    height: 215,
     position: 'relative',
     backgroundColor: '#E2E8F0',
   },
@@ -1147,16 +1140,16 @@ const styles = StyleSheet.create({
   },
   photoIndicatorsRow: {
     position: 'absolute',
-    top: 10,
-    left: 12,
-    right: 12,
+    top: 7,
+    left: 8,
+    right: 8,
     flexDirection: 'row',
-    gap: 4,
+    gap: 3,
     zIndex: 10,
   },
   photoIndicatorBar: {
     flex: 1,
-    height: 3,
+    height: 2.5,
     borderRadius: 2,
     backgroundColor: 'rgba(255, 255, 255, 0.4)',
   },
@@ -1165,9 +1158,9 @@ const styles = StyleSheet.create({
   },
   cardTopBadgesRow: {
     position: 'absolute',
-    top: 20,
-    left: 14,
-    right: 14,
+    top: 14,
+    left: 8,
+    right: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -1176,165 +1169,123 @@ const styles = StyleSheet.create({
   cardDistanceBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 3,
     backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 12,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 10,
+    maxWidth: '75%',
   },
   cardDistanceText: {
     color: '#FFFFFF',
-    fontSize: 11.5,
+    fontSize: 10,
     fontWeight: '700',
   },
   cardVerifiedBadge: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(16, 185, 129, 0.85)',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 12,
-  },
-  cardVerifiedText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(16, 185, 129, 0.9)',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
   },
   cardBoostedBadge: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(253, 93, 101, 0.9)',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 12,
-  },
-  cardBoostedText: {
-    color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '700',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(253, 93, 101, 0.95)',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
   },
   cardPhotoGradient: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    height: 120,
+    height: 76,
     backgroundColor: 'rgba(15, 23, 42, 0.55)',
   },
   cardPhotoOverlay: {
     position: 'absolute',
-    bottom: 14,
-    left: 16,
-    right: 16,
-  },
-  cardNameAgeRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
+    bottom: 8,
+    left: 10,
+    right: 10,
   },
   cardName: {
-    fontSize: 24,
+    fontSize: 16,
     fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: -0.3,
-  },
-  cardAge: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.95)',
+    letterSpacing: -0.2,
   },
   cardLocationRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: 3,
+    marginTop: 2,
   },
   cardLocationText: {
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontSize: 13,
+    color: 'rgba(255, 255, 255, 0.92)',
+    fontSize: 11,
     fontWeight: '600',
   },
   cardBody: {
-    padding: 16,
+    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingBottom: 10,
     backgroundColor: '#FFFFFF',
   },
   cardBioText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#475569',
-    marginBottom: 10,
-  },
-  cardInterestsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 16,
-  },
-  cardInterestChip: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-  },
-  cardInterestChipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 11.5,
+    lineHeight: 16,
+    color: '#64748B',
+    marginBottom: 8,
+    textAlign: 'center',
   },
   cardActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-evenly',
-    paddingTop: 8,
+    paddingTop: 6,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
   },
   actionPassBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 2,
   },
   actionNoteBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: '#FFF1F2',
     borderWidth: 1.5,
     borderColor: '#FECDD3',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    elevation: 2,
   },
   actionLikeBtn: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.38,
-    shadowRadius: 12,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    elevation: 4,
   },
 
   /* Empty state */

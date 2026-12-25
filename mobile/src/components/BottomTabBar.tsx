@@ -89,14 +89,14 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
           />
         </TouchableOpacity>
 
-        {/* Center Floating Action Button (+) */}
+        {/* Center Floating Action Button (Heart) */}
         <View style={styles.centerFabContainer}>
           <TouchableOpacity
             style={styles.centerFab}
             onPress={() => handleNavigate('center')}
             activeOpacity={0.85}
           >
-            <Ionicons name="add" size={26} color={Colors.white} />
+            <Ionicons name="heart" size={25} color={Colors.white} />
           </TouchableOpacity>
         </View>
 
