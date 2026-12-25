@@ -108,7 +108,7 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
     const initialRoute: AppAudioRoute = isVideo ? 'SPEAKER' : 'EARPIECE';
 
     // Initialize Agora & detect connected devices early for incoming call
-    const appId = process.env.EXPO_PUBLIC_AGORA_APP_ID || '07f3de63ed2c431c9e7c40cd26b1c91b';
+    const appId = process.env.EXPO_PUBLIC_AGORA_APP_ID || '1fd7e19e63d54e22aeab233279c81e4c';
     agoraRtcService.init(appId).then(() => {
       get().detectAudioDevices();
       if (isVideo) {
@@ -239,7 +239,7 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
 
       // Initialize and join the live Agora media channel
       try {
-        const appId = process.env.EXPO_PUBLIC_AGORA_APP_ID || '07f3de63ed2c431c9e7c40cd26b1c91b';
+        const appId = process.env.EXPO_PUBLIC_AGORA_APP_ID || '1fd7e19e63d54e22aeab233279c81e4c';
         if (appId) {
           await agoraRtcService.init(appId);
           await agoraRtcService.setAudioRoute(targetAudioRoute);
@@ -462,7 +462,7 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
     if (!granted) return;
 
     // Initialize Agora & detect connected devices early before dialing
-    const appId = process.env.EXPO_PUBLIC_AGORA_APP_ID || '07f3de63ed2c431c9e7c40cd26b1c91b';
+    const appId = process.env.EXPO_PUBLIC_AGORA_APP_ID || '1fd7e19e63d54e22aeab233279c81e4c';
     try {
       await agoraRtcService.init(appId);
       get().detectAudioDevices();

@@ -11,15 +11,19 @@ async function verifyR2() {
   const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
   const bucketName = process.env.R2_BUCKET_NAME || 'dating-app-media';
   const endpoint = process.env.R2_ENDPOINT || `https://${accountId}.r2.cloudflarestorage.com`;
+  const region = process.env.R2_REGION || 'auto';
+  const forcePathStyle = process.env.R2_FORCE_PATH_STYLE === 'true';
 
-  console.log('Testing R2 Connection with:');
-  console.log('Account ID:', accountId);
+  console.log('Testing S3/R2 Connection with:');
+  console.log('Region:', region);
+  console.log('Force Path Style:', forcePathStyle);
   console.log('Bucket Name:', bucketName);
   console.log('Endpoint:', endpoint);
 
   const s3Client = new S3Client({
-    region: 'auto',
+    region,
     endpoint,
+    forcePathStyle,
     credentials: {
       accessKeyId: accessKeyId || '',
       secretAccessKey: secretAccessKey || '',
