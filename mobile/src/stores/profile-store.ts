@@ -41,6 +41,7 @@ interface ProfileState {
     uri: string,
     mimeType: string,
     fileSize: number,
+    makePrimary?: boolean,
   ) => Promise<boolean>;
   setPrimaryPhoto: (photoId: string) => Promise<boolean>;
   reorderPhotos: (photoIds: string[]) => Promise<boolean>;
@@ -249,13 +250,20 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
     }
   },
 
-  uploadPhoto: async (uri: string, mimeType: string, fileSize: number) => {
+  uploadPhoto: async (
+    uri: string,
+    mimeType: string,
+    fileSize: number,
+    makePrimary: boolean = false,
+  ) => {
     set({ isUploadingPhoto: true, error: null });
     try {
+      const normalizedMime = mimeType === 'image/jpg' ? 'image/jpeg' : mimeType;
+
       // 1. Request presigned upload URL
       const urlRes = await apiClient.post<RequestPhotoUploadResponse>(
         '/profile/photos/upload-url',
-        { mimeType, fileSize },
+        { mimeType: normalizedMime, fileSize },
       );
 
       const { photoId, uploadUrl } = urlRes.data;
@@ -264,11 +272,11 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       const fileFetch = await fetch(uri);
       const blob = await fileFetch.blob();
 
-      // 3. Direct upload to Cloudflare R2 presigned URL
+      // 3. Direct upload to object storage presigned URL
       const uploadRes = await fetch(uploadUrl, {
         method: 'PUT',
         headers: {
-          'Content-Type': mimeType,
+          'Content-Type': normalizedMime,
         },
         body: blob,
       });
@@ -278,9 +286,16 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       }
 
       // 4. Complete upload on backend to enqueue async processing
-      await apiClient.post(`/profile/photos/${photoId}/complete`);
+      const completeRes = await apiClient.post<SafeProfilePhoto>(
+        `/profile/photos/${photoId}/complete`,
+      );
 
-      // 5. Refresh profile state
+      // 5. Promote newly uploaded photo to primary (position 0) when updating profile avatar
+      if (makePrimary && completeRes.data?.id) {
+        await apiClient.patch(`/profile/photos/${completeRes.data.id}/primary`);
+      }
+
+      // 6. Refresh profile state
       await get().fetchProfile();
       set({ isUploadingPhoto: false, error: null });
       return true;

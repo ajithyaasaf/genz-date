@@ -44,7 +44,7 @@ export default function PhotosScreen() {
 
   const photos = profile?.photos || [];
 
-  const handlePickAndUpload = async () => {
+  const handlePickAndUpload = async (makePrimary: boolean = false) => {
     try {
       if (Platform.OS === 'ios') {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -63,13 +63,15 @@ export default function PhotosScreen() {
 
       if (!result.canceled && result.assets && result.assets[0]) {
         const asset = result.assets[0];
-        // Instant optimistic preview: display image locally in 0ms
-        setOptimisticUri(asset.uri);
+        if (makePrimary || photos.length === 0) {
+          setOptimisticUri(asset.uri);
+        }
         setLocalUploading(true);
 
         const fileSize = asset.fileSize || 1024 * 1024;
-        const mimeType = asset.mimeType || 'image/jpeg';
-        const success = await uploadPhoto(asset.uri, mimeType, fileSize);
+        const rawMime = asset.mimeType || 'image/jpeg';
+        const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
+        const success = await uploadPhoto(asset.uri, mimeType, fileSize, makePrimary);
 
         if (!success) {
           setOptimisticUri(null);
@@ -145,7 +147,7 @@ export default function PhotosScreen() {
           {/* Floating Change Photo Glass Pill */}
           <TouchableOpacity
             style={styles.changePhotoBtn}
-            onPress={handlePickAndUpload}
+            onPress={() => handlePickAndUpload(true)}
             disabled={localUploading || isUploadingPhoto}
             activeOpacity={0.85}
           >
@@ -202,7 +204,7 @@ export default function PhotosScreen() {
                     ) : (
                       <TouchableOpacity
                         style={styles.emptySecondary}
-                        onPress={handlePickAndUpload}
+                        onPress={() => handlePickAndUpload(false)}
                         activeOpacity={0.8}
                       >
                         <Ionicons name="image-outline" size={24} color={Colors.borderDashed} />
@@ -214,7 +216,7 @@ export default function PhotosScreen() {
                   {!photo && (
                     <TouchableOpacity
                       style={styles.addPillBtn}
-                      onPress={handlePickAndUpload}
+                      onPress={() => handlePickAndUpload(false)}
                       activeOpacity={0.85}
                     >
                       <Ionicons name="add" size={12} color={Colors.white} />

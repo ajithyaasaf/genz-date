@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -44,9 +44,10 @@ export default function ProfileScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      fetchProfile();
       fetchCreditBalance();
       fetchWallet();
-    }, [fetchCreditBalance, fetchWallet]),
+    }, [fetchProfile, fetchCreditBalance, fetchWallet]),
   );
 
   const [locale, setLocalLocale] = useState<Locale>(getLocale());
@@ -56,14 +57,23 @@ export default function ProfileScreen() {
   const [showCreatorWalletModal, setShowCreatorWalletModal] = useState<boolean>(false);
   const [showLegalModal, setShowLegalModal] = useState<'TERMS' | 'PRIVACY' | null>(null);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
+  const [optimisticAvatarUri, setOptimisticAvatarUri] = useState<string | null>(null);
+  const [avatarLoadFailed, setAvatarLoadFailed] = useState<boolean>(false);
   const [isTogglingVisibility, setIsTogglingVisibility] = useState<boolean>(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(true);
 
-  const avatarUrl =
+  const remoteAvatarUrl =
     profile?.photos?.find((p) => p.isPrimary)?.mediumUrl ||
+    profile?.photos?.find((p) => p.isPrimary)?.largeUrl ||
     profile?.photos?.[0]?.mediumUrl ||
     profile?.photos?.[0]?.thumbnailUrl ||
     null;
+
+  const avatarUrl = optimisticAvatarUri || (avatarLoadFailed ? null : remoteAvatarUrl);
+
+  useEffect(() => {
+    setAvatarLoadFailed(false);
+  }, [remoteAvatarUrl]);
 
   const isProfileVisible = profile?.visibility !== ProfileVisibility.HIDDEN;
 
@@ -90,19 +100,21 @@ export default function ProfileScreen() {
 
       if (!result.canceled && result.assets && result.assets[0]) {
         const asset = result.assets[0];
+        setOptimisticAvatarUri(asset.uri);
+        setAvatarLoadFailed(false);
         setIsUploadingAvatar(true);
-        const fileName = asset.uri.split('/').pop() || 'photo.jpg';
-        const match = /\.(\w+)$/.exec(fileName);
-        const mimeType = match ? `image/${match[1].toLowerCase()}` : 'image/jpeg';
+        const rawMime = asset.mimeType || 'image/jpeg';
+        const mimeType = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
         const fileSize = asset.fileSize || 1024 * 500;
 
-        const success = await uploadPhoto(asset.uri, mimeType, fileSize);
+        const success = await uploadPhoto(asset.uri, mimeType, fileSize, true);
         setIsUploadingAvatar(false);
         if (success) {
-          await fetchProfile();
           toast.success('Profile photo updated successfully!');
         } else {
-          toast.error('Could not upload photo. Please try again.', 'Upload Failed');
+          setOptimisticAvatarUri(null);
+          const errMsg = useProfileStore.getState().error;
+          toast.error(errMsg || 'Could not upload photo. Please try again.', 'Upload Failed');
         }
       }
     } catch (err: any) {
@@ -229,7 +241,11 @@ export default function ProfileScreen() {
         {/* Center Circular Profile Avatar */}
         <View style={styles.avatarWrapper}>
           {avatarUrl ? (
-            <Image source={{ uri: avatarUrl }} style={styles.avatar} />
+            <Image
+              source={{ uri: avatarUrl }}
+              style={styles.avatar}
+              onError={() => setAvatarLoadFailed(true)}
+            />
           ) : (
             <View style={[styles.avatar, styles.placeholderAvatar]}>
               <Ionicons name="person" size={48} color={Colors.textMuted} />
@@ -281,6 +297,24 @@ export default function ProfileScreen() {
                 <Text style={styles.menuText}>My Account</Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+            </TouchableOpacity>
+
+            {/* Manage Photos */}
+            <TouchableOpacity
+              style={styles.menuItem}
+              onPress={() => router.push('/(onboarding)/photos?fromProfile=true' as any)}
+              activeOpacity={0.7}
+            >
+              <View style={styles.menuLeft}>
+                <Ionicons name="images-outline" size={20} color={Colors.textPrimary} />
+                <Text style={styles.menuText}>Manage Photos</Text>
+              </View>
+              <View style={styles.menuRightValue}>
+                <Text style={styles.settingStateSub}>
+                  {`${profile?.photos?.length ?? 0}/6`}
+                </Text>
+                <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+              </View>
             </TouchableOpacity>
 
             {/* Settings */}
